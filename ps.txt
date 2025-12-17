@@ -1,0 +1,31 @@
+using System;
+using System.Collections.Generic;
+
+class Program
+{
+    static string ShortestString(List<string> words)
+    {
+        string shortest = words[0];
+
+        foreach (string word in words)
+        {
+            if (word.Length < shortest.Length)
+            {
+                shortest = word;
+            }
+        }
+
+        return shortest;
+    }
+
+    static void Main()
+    {
+        List<string> words = new List<string>
+        {
+            "code", "backend", "ai", "circle"
+        };
+
+        Console.WriteLine(ShortestString(words));
+    }
+}
+

@@ -1,0 +1,182 @@
+#include <iostream>
+#include <windows.h>
+#include <clocale>
+using namespace std;
+
+class task
+{
+	int id;
+	string description;
+	bool isdone;
+
+public:
+	task(int _id, string desc)
+	{
+		id = _id;
+		description = desc;
+		isdone = false;
+	}
+
+	void markcomplete()
+	{
+		isdone = true;
+	}
+
+	void display()
+	{
+		if (isdone)
+			cout << id << ". [✔] " << description << endl;
+		else
+			cout << id << ". [❌] " << description << endl;
+	}
+
+	int getid()
+	{
+		return id;
+	}
+};
+
+struct node
+{
+	task* Task;
+	node* next;
+
+	node(task t)
+	{
+		Task = new task(t);
+		next = NULL;
+	}
+
+	~node()
+	{
+		delete Task;
+	}
+};
+
+class ToDoList
+{
+	node* head;
+	node* tail;
+	int nextId;
+
+public:
+	ToDoList()
+	{
+		head = tail = NULL;
+		nextId = 1;
+	}
+
+	void addTask(string desc)
+	{
+		task t(nextId, desc);
+		nextId++;
+
+		node* newnode = new node(t);
+
+		if (head == NULL)
+		{
+			head = tail = newnode;
+		}
+		else
+		{
+			tail->next = newnode;
+			tail = newnode;
+		}
+	}
+
+	void completetask(int id)
+	{
+		node* temp = head;
+		while (temp != NULL)
+		{
+			if (temp->Task->getid() == id)
+			{
+				temp->Task->markcomplete();
+				cout << "✅ Task ID " << id << " marked as complete.\n";
+				return;
+			}
+			temp = temp->next;
+		}
+		cout << "⚠️ Task not found.\n";
+	}
+
+	void displayTask()
+	{
+		node* temp = head;
+		if (temp == NULL)
+		{
+			cout << "No tasks available.\n";
+			return;
+		}
+
+		cout << "\n--------- TO DO LIST --------\n";
+		while (temp != NULL)
+		{
+			temp->Task->display();
+			temp = temp->next;
+		}
+	}
+
+	~ToDoList()
+	{
+		node* temp;
+		while (head != NULL)
+		{
+			temp = head;
+			head = head->next;
+			delete temp;
+		}
+	}
+};
+
+int main()
+{
+	SetConsoleOutputCP(CP_UTF8);
+	SetConsoleCP(CP_UTF8);
+	setlocale(LC_ALL, "en_US.UTF_8");
+
+	ToDoList mylist;
+	string desc;
+	int choice, id;
+
+	while (true)
+	{
+		cout << "\n*********** TO DO LIST MENU ************\n";
+		cout << "1. Add a new task\n";
+		cout << "2. Mark a task as complete\n";
+		cout << "3. Display all tasks\n";
+		cout << "4. Exit\n";
+		cout << "Enter your choice: ";
+		cin >> choice;
+
+		if (choice == 1)
+		{
+			cout << "Enter task description: ";
+			cin.ignore();
+			getline(cin, desc);
+			mylist.addTask(desc);
+			cout << "✅ Task added successfully.\n";
+		}
+		else if (choice == 2)
+		{
+			cout << "Enter task ID to complete: ";
+			cin >> id;
+			mylist.completetask(id);
+		}
+		else if (choice == 3)
+		{
+			mylist.displayTask();
+		}
+		else if (choice == 4)
+		{
+			cout << "👋 Program exited.\n";
+			break;
+		}
+		else
+		{
+			cout << "❌ Invalid choice.\n";
+		}
+	}
+
+	return 0;
+}
